@@ -105,11 +105,15 @@ function Async:wait()
     error("Cannot wait on self")
   end
 
+  if not self:running() or Util.exiting() then
+    return self
+  end
+
   local async = M.running()
   if async then
     self:wake()
   else
-    while self:running() do
+    while self:running() and not Util.exiting() do
       vim.wait(10)
     end
   end
