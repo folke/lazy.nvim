@@ -58,7 +58,9 @@ M.log = {
     if opts.check and plugin.pin then
       return true
     end
-    if opts.updated and not (plugin._.updated and plugin._.updated.from ~= plugin._.updated.to) then
+    if
+      opts.updated and not (plugin._.updated and plugin._.updated.from and plugin._.updated.from ~= plugin._.updated.to)
+    then
       return true
     end
     local stat = vim.uv.fs_stat(plugin.dir .. "/.git")
@@ -81,7 +83,11 @@ M.log = {
     local info, target
 
     if opts.updated then
-      table.insert(args, self.plugin._.updated.from .. ".." .. (self.plugin._.updated.to or "HEAD"))
+      local updated = self.plugin._.updated
+      if not (updated and updated.from and updated.from ~= updated.to) then
+        return
+      end
+      table.insert(args, updated.from .. ".." .. (updated.to or "HEAD"))
     elseif opts.check then
       info = assert(Git.info(self.plugin.dir))
       target = assert(Git.get_target(self.plugin))
@@ -372,11 +378,12 @@ M.checkout = {
         if ok then
           local new_info = assert(Git.info(self.plugin.dir))
           if not self.plugin._.cloned then
-            self.plugin._.updated = {
+            local updated = {
               from = info.commit,
               to = new_info.commit,
             }
-            if self.plugin._.updated.from ~= self.plugin._.updated.to then
+            self.plugin._.updated = updated
+            if updated.from ~= updated.to then
               self.plugin._.dirty = true
             end
           end
