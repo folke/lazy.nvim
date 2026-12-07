@@ -216,10 +216,13 @@ function Task:spawn(cmd, opts)
   proc:wait()
 
   local ok = proc.code == 0 and proc.signal == 0
+  if not ok then
+    self._level = math.max(self._level or 0, vim.log.levels.ERROR)
+  end
   if not headless then
     local msg = vim.trim(proc.data)
     if #msg > 0 then
-      self:log(vim.trim(proc.data), ok and vim.log.levels.DEBUG or vim.log.levels.ERROR)
+      self:log(msg, ok and vim.log.levels.DEBUG or vim.log.levels.ERROR)
     end
   end
 
