@@ -91,4 +91,38 @@ describe("task", function()
     assert(task_result.done)
     assert(not task:has_errors())
   end)
+
+  it("git.log handles updated cleared before run", function()
+    local GitTask = require("lazy.manage.task.git")
+    local Manage = require("lazy.manage")
+    local p = {
+      name = "test-git-log",
+      dir = vim.fn.getcwd(),
+      _ = {
+        updated = { from = "HEAD~1", to = "HEAD" },
+      },
+    }
+    assert.is_false(GitTask.log.skip(p, { updated = true }))
+    local task = Task.new(p, "log", GitTask.log.run, { updated = true })
+    Manage.clear({ p })
+    task:wait()
+    assert.is_false(task:has_errors(), task:output(vim.log.levels.ERROR))
+    assert.same("", task:output())
+  end)
+
+  it("git.log skips run when updated range is empty", function()
+    local GitTask = require("lazy.manage.task.git")
+    local p = {
+      name = "test-git-log-noop",
+      dir = vim.fn.getcwd(),
+      _ = {
+        updated = { from = "HEAD", to = "HEAD" },
+      },
+    }
+    assert.is_true(GitTask.log.skip(p, { updated = true }))
+    local task = Task.new(p, "log", GitTask.log.run, { updated = true })
+    task:wait()
+    assert.is_false(task:has_errors(), task:output(vim.log.levels.ERROR))
+    assert.same("", task:output())
+  end)
 end)
