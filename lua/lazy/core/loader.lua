@@ -207,11 +207,12 @@ function M.deactivate(plugin)
 
   local main = M.get_main(plugin)
 
-  if main then
+  if main and package.loaded[main] then
     Util.try(function()
-      local mod = require(main)
-      if mod.deactivate then
-        mod.deactivate(plugin)
+      local mod = package.loaded[main]
+      local deactivate = type(mod) == "table" and rawget(mod, "deactivate")
+      if vim.is_callable(deactivate) then
+        deactivate(plugin)
       end
     end, "Failed to deactivate plugin " .. plugin.name)
   end
