@@ -27,6 +27,10 @@ function M.new(view)
   self.view = view
   self.padding = 2
   self.wrap = view.win_opts.width
+  self._lines = {}
+  self._diagnostics = {}
+  self.locations = {}
+  self.plugins = {}
   return self
 end
 
