@@ -1,19 +1,105 @@
 name: Docs
+
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-  docs:
+  build:
+    name: Generate docs
+    if: github.ref == 'refs/heads/main' && github.repository == 'folke/lazy.nvim'
     runs-on: ubuntu-latest
-    if: ${{ github.ref == 'refs/heads/main' && github.repository_owner == 'folke' }}
-    env:
-      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v6
         with:
           ref: docs
-      - name: Generate Docs
-        shell: bash
-        run: gh workflow run "Deploy to Github Pages" --ref docs
+      - uses: folke/github/neovim@main
+      - name: Generate docs
+        run: ./build.sh
+      - name: panvimdoc
+        uses: kdheepak/panvimdoc@main
+        with:
+          vimdoc: lazy.nvim
+          version: "Neovim >= 0.8.0"
+          description: "A modern plugin manager for Neovim"
+          pandoc: README.vim.md
+          demojify: false
+          treesitter: true
+      - name: Push changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore(build): auto-generate docs"
+
+  sync-docs:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: docs
+          path: docs-branch
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main-branch
+      - name: Copy docs and README.md
+        run: |
+          cp -R docs-branch/doc main-branch/
+          cp docs-branch/README.md main-branch/
+      - name: Push changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          repository: main-branch
+          commit_message: "chore(build): auto-generate docs"
+
+  docusaurus:
+    name: Build Docusaurus
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: docs
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build website
+        run: pnpm build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: docusaurus
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
