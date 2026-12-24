@@ -142,7 +142,15 @@ function M.minitest.run()
   Assert.__index = Assert
   assert = setmetatable({}, Assert)
   assert = require("luassert")
-  require("mini.test").run()
+  Test.run()
+  -- MiniTest schedules its cases. Keep Neovim out of shutdown until its
+  -- headless reporter exits with the test result.
+  assert(
+    vim.wait(5 * 60 * 1000, function()
+      return not Test.is_executing()
+    end),
+    "Timed out waiting for MiniTest"
+  )
 end
 
 ---@param opts LazyConfig
