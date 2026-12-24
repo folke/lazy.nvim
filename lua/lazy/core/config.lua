@@ -298,19 +298,32 @@ function M.setup(opts)
 
   M.me = debug.getinfo(1, "S").source:sub(2)
   M.me = Util.norm(vim.fn.fnamemodify(M.me, ":p:h:h:h:h"))
-  local lib = vim.fn.fnamemodify(vim.v.progpath, ":p:h:h") .. "/lib"
-  lib = vim.uv.fs_stat(lib .. "64") and (lib .. "64") or lib
-  lib = lib .. "/nvim"
   if M.options.performance.rtp.reset then
-    ---@type vim.Option
-    vim.opt.rtp = {
+    local runtime = vim.env.VIMRUNTIME:gsub(",", "\\,")
+    local rtp = {
       vim.fn.stdpath("config"),
       vim.fn.stdpath("data") .. "/site",
       M.me,
-      vim.env.VIMRUNTIME,
-      lib,
+      runtime,
       vim.fn.stdpath("config") .. "/after",
     }
+    -- Neovim puts its library directory after $VIMRUNTIME in the default option.
+    -- The live option can already contain packages or user changes.
+    local info = vim.api.nvim_get_option_info2 and vim.api.nvim_get_option_info2("runtimepath", {})
+      or vim.api.nvim_get_option_info("runtimepath")
+    local paths = vim.fn.split(info.default, [[\\\@<!,]], true)
+    for i, path in ipairs(paths) do
+      if path == runtime then
+        local lib = paths[i + 1]
+        if lib and lib ~= "" then
+          -- Keep the escaping from the default option when inserting the path.
+          table.insert(rtp, #rtp, lib)
+        end
+        break
+      end
+    end
+    ---@type vim.Option
+    vim.opt.rtp = rtp
   end
   for _, path in ipairs(M.options.performance.rtp.paths) do
     vim.opt.rtp:append(path)
