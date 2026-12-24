@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.17.6](https://github.com/folke/lazy.nvim/compare/v11.17.5...v11.17.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** run Pages deployment from the docs workflow ([ffec1b3](https://github.com/folke/lazy.nvim/commit/ffec1b361da7f6ad4ea631f10d697dae4c89343a))
+* **config:** preserve Neovim’s bundled parser directory ([b63db70](https://github.com/folke/lazy.nvim/commit/b63db70bf6ba9b0bc2a6f9c93bac72f702ff6057))
+* **loader:** avoid triggering __index or loading unloaded modules on deactivate ([#2202](https://github.com/folke/lazy.nvim/issues/2202)) ([bd107a6](https://github.com/folke/lazy.nvim/commit/bd107a6ae50a6dc9b22bf4e692abbfddbaaf80a4))
+* **pkg:** prevent cached specs from activating optional cycles ([a2235a2](https://github.com/folke/lazy.nvim/commit/a2235a256b9222a7673e2bafe39f61b4dd68da27))
+* **test:** wait for MiniTest before Neovim shuts down ([b3b6ab9](https://github.com/folke/lazy.nvim/commit/b3b6ab9f4ac4f55835b979658e35ffccbdd9aebb))
+
 ## [11.17.5](https://github.com/folke/lazy.nvim/compare/v11.17.4...v11.17.5) (2025-11-06)
 
 
