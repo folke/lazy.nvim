@@ -1,4 +1,5 @@
 *lazy.nvim.txt*                             A modern plugin manager for Neovim
+                          For Neovim >= 0.8.0    Last change: 2026 December 24
 
 ==============================================================================
 Table of Contents                                *lazy.nvim-table-of-contents*
@@ -61,7 +62,8 @@ Table of Contents                                *lazy.nvim-table-of-contents*
     - **Rockspec**: luarocks <https://luarocks.org/> `*-scm-1.rockspec` file <https://github.com/luarocks/luarocks/wiki/Rockspec-format>
     - **Packspec**: `pkg.json` (experimental, since the format <https://github.com/neovim/packspec/issues/41> is not quite there yet)
     Related _lazy.nvim_ options:
-    >lua
+
+>lua
         {
           pkg = {
             enabled = true,
@@ -79,16 +81,18 @@ Table of Contents                                *lazy.nvim-table-of-contents*
             server = "https://nvim-neorocks.github.io/rocks-binaries/",
           },
         }
-    <
+<
 - Installing neorg <https://github.com/nvim-neorg/neorg> is now as simple as:
-    >lua
+
+>lua
         { "nvim-neorg/neorg", opts = {} }
-    <
+<
 - Packages are not limited to just Neovim plugins. You can install any
     **luarocks** package, like:
-    >lua
+
+>lua
         { "https://github.com/lubyk/yaml" }
-    <
+<
     Luarocks packages without a `/lua` directory are never lazy-loaded, since
     it’s just a library.
 - `build` functions or `*.lua` build files (like `build.lua`) now run
@@ -169,13 +173,13 @@ STRUCTURED SETUP             *lazy.nvim-🛠️-installation-structured-setup*
       end
     end
     vim.opt.rtp:prepend(lazypath)
-    
+
     -- Make sure to setup `mapleader` and `maplocalleader` before
     -- loading lazy.nvim so that mappings are correct.
     -- This is also a good place to setup other settings (vim.opt)
     vim.g.mapleader = " "
     vim.g.maplocalleader = "\\"
-    
+
     -- Setup lazy.nvim
     require("lazy").setup({
       -- highlight-start
@@ -217,13 +221,13 @@ SINGLE FILE SETUP           *lazy.nvim-🛠️-installation-single-file-setup*
       end
     end
     vim.opt.rtp:prepend(lazypath)
-    
+
     -- Make sure to setup `mapleader` and `maplocalleader` before
     -- loading lazy.nvim so that mappings are correct.
     -- This is also a good place to setup other settings (vim.opt)
     vim.g.mapleader = " "
     vim.g.maplocalleader = "\\"
-    
+
     -- Setup lazy.nvim
     require("lazy").setup({
       -- highlight-start
@@ -317,7 +321,7 @@ SPEC SETUP                             *lazy.nvim-🔌-plugin-spec-spec-setup*
 
   build      fun(LazyPlugin) or string or  build is executed when a plugin is installed or updated.
              false or a list of build      See Building for more information.
-             commands                      
+             commands
   --------------------------------------------------------------------------------------------------
 Always use `opts` instead of `config` when possible. `config` is almost never
 needed.
@@ -341,13 +345,13 @@ SPEC LAZY LOADING               *lazy.nvim-🔌-plugin-spec-spec-lazy-loading*
              {event:string[]\|string, pattern?:string[]\|string}              like BufEnter *.lua
 
   cmd        string? or string[] or                                           Lazy-load on command
-             fun(self:LazyPlugin, cmd:string[]):string[]                      
+             fun(self:LazyPlugin, cmd:string[]):string[]
 
   ft         string? or string[] or                                           Lazy-load on filetype
-             fun(self:LazyPlugin, ft:string[]):string[]                       
+             fun(self:LazyPlugin, ft:string[]):string[]
 
   keys       string? or string[] or LazyKeysSpec[] or                         Lazy-load on key mapping
-             fun(self:LazyPlugin, keys:string[]):(string \| LazyKeysSpec)[]   
+             fun(self:LazyPlugin, keys:string[]):(string \| LazyKeysSpec)[]
   --------------------------------------------------------------------------------------------------------------------
 Refer to the Lazy Loading <./lazy_loading.md> section for more information.
 
@@ -413,11 +417,11 @@ EXAMPLES                                 *lazy.nvim-🔌-plugin-spec-examples*
           vim.cmd([[colorscheme tokyonight]])
         end,
       },
-    
+
       -- I have a separate config.mappings file where I require which-key.
       -- With lazy the plugin will be automatically loaded when it is required somewhere
       { "folke/which-key.nvim", lazy = true },
-    
+
       {
         "nvim-neorg/neorg",
         -- lazy-load on filetype
@@ -429,7 +433,7 @@ EXAMPLES                                 *lazy.nvim-🔌-plugin-spec-examples*
           },
         },
       },
-    
+
       {
         "dstein64/vim-startuptime",
         -- lazy-load on a command
@@ -439,7 +443,7 @@ EXAMPLES                                 *lazy.nvim-🔌-plugin-spec-examples*
           vim.g.startuptime_tries = 10
         end,
       },
-    
+
       {
         "hrsh7th/nvim-cmp",
         -- load cmp on InsertEnter
@@ -454,15 +458,15 @@ EXAMPLES                                 *lazy.nvim-🔌-plugin-spec-examples*
           -- ...
         end,
       },
-    
+
       -- if some code requires a module from an unloaded plugin, it will be automatically loaded.
       -- So for api plugins like devicons, we can always set lazy=true
       { "nvim-tree/nvim-web-devicons", lazy = true },
-    
+
       -- you can use the VeryLazy event for things that can
       -- load later and are not important for the initial UI
       { "stevearc/dressing.nvim", event = "VeryLazy" },
-    
+
       {
         "Wansmer/treesj",
         keys = {
@@ -470,20 +474,20 @@ EXAMPLES                                 *lazy.nvim-🔌-plugin-spec-examples*
         },
         opts = { use_default_keymaps = false, max_join_length = 150 },
       },
-    
+
       {
         "monaqa/dial.nvim",
         -- lazy-load on keys
         -- mode is `n` by default. For more advanced options, check the section on key mappings
         keys = { "<C-a>", { "<C-x>", mode = "n" } },
       },
-    
+
       -- local plugins need to be explicitly configured with dir
       { dir = "~/projects/secret.nvim" },
-    
+
       -- you can use a custom url to fetch a plugin
       { url = "git@github.com:folke/noice.nvim.git" },
-    
+
       -- local plugins can also be configured with the dev option.
       -- This will use {config.dev.path}/noice.nvim/ instead of fetching it from GitHub
       -- With the dev option, you can easily switch between the local and installed version of a plugin
@@ -737,7 +741,7 @@ will be added to the plugin’s spec.
           -- You can define custom key maps here. If present, the description will
           -- be shown in the help menu.
           -- To disable one of the defaults, set it to false.
-    
+
           ["<localleader>l"] = {
             function(plugin)
               require("lazy.util").float_term({ "lazygit", "log" }, {
@@ -746,7 +750,7 @@ will be added to the plugin’s spec.
             end,
             desc = "Open lazygit log",
           },
-    
+
           ["<localleader>i"] = {
             function(plugin)
               Util.notify(vim.inspect(plugin), {
@@ -756,7 +760,7 @@ will be added to the plugin’s spec.
             end,
             desc = "Inspect Plugin",
           },
-    
+
           ["<localleader>t"] = {
             function(plugin)
               require("lazy.util").float_term(nil, {
@@ -875,17 +879,17 @@ If you don’t want to use a Nerd Font, you can replace the icons with Unicode s
   -----------------------------------------------------------------------
   Highlight Group         Default Group           Description
   ----------------------- ----------------------- -----------------------
-  LazyBold                { bold = true }         
+  LazyBold                { bold = true }
 
-  LazyButton              CursorLine              
+  LazyButton              CursorLine
 
-  LazyButtonActive        Visual                  
+  LazyButtonActive        Visual
 
-  LazyComment             Comment                 
+  LazyComment             Comment
 
   LazyCommit              @variable.builtin       commit ref
 
-  LazyCommitIssue         Number                  
+  LazyCommitIssue         Number
 
   LazyCommitScope         Italic                  conventional commit
                                                   scope
@@ -905,15 +909,15 @@ If you don’t want to use a Nerd Font, you can replace the icons with Unicode s
 
   LazyInfo                DiagnosticInfo          task errors
 
-  LazyItalic              { italic = true }       
+  LazyItalic              { italic = true }
 
-  LazyLocal               Constant                
+  LazyLocal               Constant
 
   LazyNoCond              DiagnosticWarn          unloaded icon for a
                                                   plugin where cond() was
                                                   false
 
-  LazyNormal              NormalFloat             
+  LazyNormal              NormalFloat
 
   LazyProgressDone        Constant                progress bar done
 
@@ -921,27 +925,27 @@ If you don’t want to use a Nerd Font, you can replace the icons with Unicode s
 
   LazyProp                Conceal                 property
 
-  LazyReasonCmd           Operator                
+  LazyReasonCmd           Operator
 
-  LazyReasonEvent         Constant                
+  LazyReasonEvent         Constant
 
-  LazyReasonFt            Character               
+  LazyReasonFt            Character
 
-  LazyReasonImport        Identifier              
+  LazyReasonImport        Identifier
 
-  LazyReasonKeys          Statement               
+  LazyReasonKeys          Statement
 
-  LazyReasonPlugin        Special                 
+  LazyReasonPlugin        Special
 
-  LazyReasonRequire       @variable.parameter     
+  LazyReasonRequire       @variable.parameter
 
-  LazyReasonRuntime       @macro                  
+  LazyReasonRuntime       @macro
 
-  LazyReasonSource        Character               
+  LazyReasonSource        Character
 
-  LazyReasonStart         @variable.member        
+  LazyReasonStart         @variable.member
 
-  LazySpecial             @punctuation.special    
+  LazySpecial             @punctuation.special
 
   LazyTaskOutput          MsgArea                 task output
 
@@ -1159,7 +1163,7 @@ PACKER.NVIM ~
 - `wants` is **not needed** for most use-cases. Use `dependencies` otherwise.
 - `config` don’t support string type, use `fun(LazyPlugin)` instead.
 - `module` is auto-loaded. No need to specify
-- `keys` spec is |lazy.nvim-different|
+- `keys` spec is different
 - `rtp` can be accomplished with:
 
 >lua
@@ -1205,7 +1209,7 @@ See an overview of active lazy-loading handlers and what’s in the module
 cache.
 
 
-📂 STRUCTURING YOUR PLUGINS*lazy.nvim-🚀-usage-📂-structuring-your-plugins*
+📂 STRUCTURING YOUR PLUGINS *lazy.nvim-🚀-usage-📂-structuring-your-plugins*
 
 Some users may want to split their plugin specs in multiple files. Instead of
 passing a spec table to `setup()`, you can use a Lua module. The specs from the
@@ -1252,7 +1256,7 @@ modules. Both of the `setup()` calls are equivalent:
 
 >lua
     require("lazy").setup("plugins")
-    
+
     -- Same as:
     require("lazy").setup({{import = "plugins"}})
 <
@@ -1287,13 +1291,15 @@ spec </packages> in your repo.
 BEST PRACTICES                      *lazy.nvim-🔥-developers-best-practices*
 
 - If your plugin needs `setup()`, then create a simple `lazy.lua` file like this:
-    >lua
+
+>lua
           return { "me/my-plugin", opts = {} }
-    <
+<
 - Plugins that are pure lua libraries should be lazy-loaded with `lazy = true`.
-    >lua
+
+>lua
         { "nvim-lua/plenary.nvim", lazy = true }
-    <
+<
 - Always use `opts` instead of `config` when possible. `config` is almost never
     needed.
 - Only use `dependencies` if a plugin needs the dep to be installed **AND**
@@ -1368,10 +1374,10 @@ Below is an example of how I use **minit** to run tests with busted
 
 >lua
     #!/usr/bin/env -S nvim -l
-    
+
     vim.env.LAZY_STDPATH = ".tests"
     load(vim.fn.system("curl -s https://raw.githubusercontent.com/folke/lazy.nvim/main/bootstrap.lua"))()
-    
+
     -- Setup lazy.nvim
     require("lazy.minit").busted({
       spec = {
@@ -1401,14 +1407,14 @@ REPRO.LUA ~
 >lua
     vim.env.LAZY_STDPATH = ".repro"
     load(vim.fn.system("curl -s https://raw.githubusercontent.com/folke/lazy.nvim/main/bootstrap.lua"))()
-    
+
     require("lazy.minit").repro({
       spec = {
         "stevearc/conform.nvim",
         "nvim-neotest/nvim-nio",
       },
     })
-    
+
     -- do anything else you need to do to reproduce the issue
 <
 
