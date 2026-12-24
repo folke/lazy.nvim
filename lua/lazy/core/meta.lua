@@ -342,18 +342,81 @@ function M:fix_pkgs()
   self:rebuild()
 end
 
+--- Remove package specs whose owners are only pulled in by an optional cycle.
+function M:fix_optional_pkgs()
+  if self.spec.optional or not next(self.pkgs) then
+    return 0
+  end
+
+  local active, waiting, package_roots = {}, {}, {}
+  for _, fid in pairs(self.pkgs) do
+    local plugin = self.frag_to_meta[fid]
+    if plugin then
+      package_roots[fid] = true
+      waiting[plugin] = waiting[plugin] or {}
+      table.insert(waiting[plugin], self.fragments:get(fid))
+    end
+  end
+  if not next(package_roots) then
+    return 0
+  end
+
+  -- A fragment can contribute children only once its plugin is active. An
+  -- optional fragment (including a package root) cannot activate its own plugin.
+  local function visit(fragment)
+    local plugin = self.frag_to_meta[fragment.id]
+    if not active[plugin] then
+      if rawget(fragment.spec, "optional") == true then
+        waiting[plugin] = waiting[plugin] or {}
+        table.insert(waiting[plugin], fragment)
+        return
+      end
+      active[plugin] = true
+      for _, pending in ipairs(waiting[plugin] or {}) do
+        visit(pending)
+      end
+      waiting[plugin] = nil
+    end
+    for _, fid in ipairs(fragment.frags or {}) do
+      visit(self.fragments:get(fid))
+    end
+  end
+
+  for fid, fragment in pairs(self.fragments.fragments) do
+    if not fragment.pid and not package_roots[fid] then
+      visit(fragment)
+    end
+  end
+
+  local changes = 0
+  for fid in pairs(package_roots) do
+    if not active[self.frag_to_meta[fid]] then
+      self.fragments:del(fid)
+      changes = changes + 1
+    end
+  end
+  self:rebuild()
+  return changes
+end
+
 --- Resolve all plugins, based on cond, enabled and optional.
 function M:resolve()
   Util.track("resolve plugins")
   self:rebuild()
 
   self:fix_pkgs()
+  self:fix_optional_pkgs()
 
   self:fix_cond()
 
-  -- selene: allow(empty_loop)
-  while self:fix_disabled() + self:fix_optional() > 0 do
-  end
+  local changes
+  repeat
+    changes = self:fix_disabled()
+    if changes > 0 then
+      changes = changes + self:fix_optional_pkgs()
+    end
+    changes = changes + self:fix_optional()
+  until changes == 0
   Util.track()
 end
 

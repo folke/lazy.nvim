@@ -434,6 +434,60 @@ describe("plugin spec opt", function()
     end
   end)
 
+  describe("cached package specs", function()
+    local Pkg = require("lazy.pkg")
+    local cache
+
+    before_each(function()
+      cache = rawget(Pkg, "cache")
+      Pkg.cache = {
+        {
+          name = "nvim-dap-python",
+          dir = Config.options.root .. "/nvim-dap-python",
+          source = "rockspec",
+          file = "nvim-dap-python-scm-1.rockspec",
+          spec = { "nvim-dap-python", specs = { "nvim-dap-python", specs = { "mfussenegger/nvim-dap" } } },
+        },
+      }
+    end)
+
+    after_each(function()
+      Pkg.cache = cache
+    end)
+
+    it("does not keep an optional plugin and its adapter alive through the package cache", function()
+      local spec = Plugin.Spec.new({
+        { "mfussenegger/nvim-dap", optional = true, dependencies = { "mfussenegger/nvim-dap-python" } },
+      })
+      assert.is_nil(spec.plugins["nvim-dap"])
+      assert.is_nil(spec.plugins["nvim-dap-python"])
+    end)
+
+    it("drops the optional cycle when its only enabling spec is disabled", function()
+      local spec = Plugin.Spec.new({
+        { "mfussenegger/nvim-dap", optional = true, dependencies = { "mfussenegger/nvim-dap-python" } },
+        { "foo/debugging", enabled = false, dependencies = { "mfussenegger/nvim-dap" } },
+      })
+      assert.is_nil(spec.plugins["nvim-dap"])
+      assert.is_nil(spec.plugins["nvim-dap-python"])
+    end)
+
+    it("keeps cached requirements when the package owner is enabled", function()
+      local spec = Plugin.Spec.new({ { "mfussenegger/nvim-dap-python" } })
+      assert(spec.plugins["nvim-dap-python"]._.pkg)
+      assert(spec.plugins["nvim-dap"])
+    end)
+
+    it("keeps a cached package whose owner is pulled in by an enabled plugin", function()
+      local spec = Plugin.Spec.new({
+        { "mfussenegger/nvim-dap", optional = true, dependencies = { "mfussenegger/nvim-dap-python" } },
+        { "mfussenegger/nvim-dap" },
+      })
+      assert(spec.plugins["nvim-dap"])
+      assert(spec.plugins["nvim-dap-python"]._.pkg)
+    end)
+  end)
+
   it("handles the optional keyword", function()
     local tests = {
       [{ { "foo/bax" }, { "foo/bar", optional = true, dependencies = "foo/dep1" } }] = false,
