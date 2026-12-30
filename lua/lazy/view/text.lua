@@ -161,7 +161,7 @@ function Text:col()
   end
   local width = 0
   for _, segment in ipairs(self._lines[#self._lines]) do
-    width = width + vim.fn.strlen(segment.str)
+    width = width + vim.fn.strwidth(segment.str)
   end
   return width
 end
