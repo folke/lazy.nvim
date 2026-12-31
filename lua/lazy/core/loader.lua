@@ -452,10 +452,14 @@ function M.source_runtime(...)
       files[#files + 1] = path
     end
   end)
-  -- plugin files are sourced alphabetically per directory
+  -- Match Neovim: source all Vimscript files before Lua files, alphabetically within each group
   table.sort(files)
-  for _, path in ipairs(files) do
-    M.source(path)
+  for _, ext in ipairs({ ".vim", ".lua" }) do
+    for _, path in ipairs(files) do
+      if path:sub(-#ext) == ext then
+        M.source(path)
+      end
+    end
   end
 end
 
